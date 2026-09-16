@@ -1,0 +1,317 @@
+[
+  {
+    "Name": "Diving Shoals",
+    "RegexTag": "oals",
+    "IsNightmare": true,
+    "Selected": false,
+    "Description": "Area has a Trathen mercenary encounter unique to here"
+  },
+  {
+    "Name": "Pelagic Abyss",
+    "RegexTag": "agic",
+    "IsNightmare": true,
+    "Selected": false,
+    "Description": "Area contains a big abyssal pit that spawns abyss monster which have a chance to drop Merrick's Ducat"
+  },
+  {
+    "Name": "Sea Pillars",
+    "RegexTag": "llars",
+    "IsNightmare": true,
+    "Selected": false,
+    "Description": "Area contains sea pillars which have 1 rare enemy each"
+  },
+  {
+    "Name": "Sunken Totems",
+    "RegexTag": "nken",
+    "IsNightmare": true,
+    "Selected": false,
+    "Description": "Area contains spirits of the Ancestors. The bosses from the Trial of the Ancestors."
+  },
+  {
+    "Name": "Brine King's Domain",
+    "RegexTag": "rine",
+    "IsNightmare": true,
+    "Selected": false,
+    "Description": "Rare monsters within are have \"The Pantheon\" Brine King mod"
+  },
+  {
+    "Name": "Clam-Infested shelf",
+    "RegexTag": "clam",
+    "IsNightmare": true,
+    "Selected": false,
+    "Description": "Area contains large amount of Treasure clams"
+  },
+  {
+    "Name": "Kishara's rest",
+    "RegexTag": "shara",
+    "IsNightmare": true,
+    "Selected": false,
+    "Description": "Let's you fight Velka in a voyage"
+  },
+  {
+    "Name": "Lost Ruins",
+    "RegexTag": "t rui",
+    "IsNightmare": true,
+    "Selected": false,
+    "Description": "Area contains Vaal Vessels"
+  },
+  {
+    "Name": "Anchorfield",
+    "RegexTag": "chorf",
+    "IsNightmare": true,
+    "Selected": false,
+    "Description": "Area contains Sunken Loot"
+  },
+  {
+    "Name": "Infested Bathyspheres",
+    "RegexTag": "thys",
+    "IsNightmare": true,
+    "Selected": false,
+    "Description": "Area contains random rewards (sunken loot, gold)"
+  },
+  {
+    "Name": "Eldritch Depths",
+    "RegexTag": "ldrit",
+    "IsNightmare": true,
+    "Selected": false,
+    "Description": "Area contains scary monsters"
+  },
+  {
+    "Name": "Flasks found in all Voyage Areas have 20% Quality",
+    "RegexTag": "0% q",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "All Voyage Areas contain Friendly Jellyfish",
+    "RegexTag": "jell",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Increased number of Magic Monsters in all Voyage Areas",
+    "RegexTag": "of ma",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Increased number of Rare Monsters in all Voyage Areas",
+    "RegexTag": "of rar",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Monsters in all Voyage Areas are at least Magic",
+    "RegexTag": "t mag",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Rare monsters in Voyage Areas are imprisoned by Essences",
+    "RegexTag": "pris",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Rare Monsters in all Voyage Areas to be Possessed",
+    "RegexTag": "o be p",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Monsters in all Voyage Areas cannot drop Equipment",
+    "RegexTag": "t dr",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Rare Monsters have chance to Fracture on death",
+    "RegexTag": "frac",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Increased Dead Man's Sulphur found",
+    "RegexTag": "phur",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Players in all Voyage Areas have Soul Eater",
+    "RegexTag": "ul e",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Adjacent Areas contain Arcanist's Strongboxes",
+    "RegexTag": "rcan",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Adjacent Areas contain Clusters of Barrels",
+    "RegexTag": "barr",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Atziri's Influence",
+    "RegexTag": "tzir",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Adjacent Areas contain packs of Crabs",
+    "RegexTag": "crab",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Adjacent Areas contain Diviner's Strongboxes",
+    "RegexTag": "divi",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Adjacent Areas contain Imprisoned Monsters",
+    "RegexTag": "impr",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Adjacent Areas contain highly prized and exotic Fish",
+    "RegexTag": "c fi",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Items dropped in adjacent Areas have chance to be Fractured",
+    "RegexTag": "e fra",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Equipment dropped is converted to Gold",
+    "RegexTag": "o go",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Adjacent Areas contain Golden Lanterns",
+    "RegexTag": "n lan",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Increased number of Magic Monsters in adjacent Areas",
+    "RegexTag": "c mo",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Increased number of Rare Monsters in adjacent Areas",
+    "RegexTag": "re mo",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Adjacent Areas contain Message in a Bottle",
+    "RegexTag": "ssag",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Adjacent Areas contains packs of Octopi",
+    "RegexTag": "ctop",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Adjacent Areas contain Operative's Strongboxes",
+    "RegexTag": "erat",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Rare Monsters in adjacent Areas have Pantheon Modifier",
+    "RegexTag": "nth",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Adjacent Areas contains Giant Starfish",
+    "RegexTag": "rfis",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Adjacent Areas contains additional Strongboxes",
+    "RegexTag": "ongb",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Adjacent Areas contain cages of Tormented Spirits",
+    "RegexTag": "ment",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Amulets have chance to instead drop as a Unique Amulet",
+    "RegexTag": "que am",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Belts have chance to instead drop as a Unique Belt",
+    "RegexTag": "que be",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Rings have chance to instead drop as a Unique Ring",
+    "RegexTag": "que ri",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  },
+  {
+    "Name": "Monsters have a chance to be Empowered by Wildwood Wisps",
+    "RegexTag": "wisp",
+    "IsNightmare": false,
+    "Selected": false,
+    "Description": ""
+  }
+]
