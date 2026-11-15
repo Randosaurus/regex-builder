@@ -442,7 +442,7 @@ namespace RegexBuilder
 
             ImGui.Separator();
 
-            ImGui.BeginChild("ModListChild", new System.Numerics.Vector2(0, 0), ImGuiChildFlags.Border, ImGuiWindowFlags.None);
+            ImGui.BeginChild("ModListChild", new System.Numerics.Vector2(0, 0), ImGuiChildFlags.Borders, ImGuiWindowFlags.None);
             string searchLower = _modSearchText.ToLower();
             
             foreach (var mod in _mapMods)
@@ -546,7 +546,7 @@ namespace RegexBuilder
 
             ImGui.Separator();
 
-            ImGui.BeginChild("GoodModListChild", new System.Numerics.Vector2(0, 0), ImGuiChildFlags.Border, ImGuiWindowFlags.None);
+            ImGui.BeginChild("GoodModListChild", new System.Numerics.Vector2(0, 0), ImGuiChildFlags.Borders, ImGuiWindowFlags.None);
             string searchLower = _goodModSearchText.ToLower();
             
             foreach (var mod in _goodMapMods)
@@ -650,7 +650,7 @@ namespace RegexBuilder
 
             ImGui.Separator();
 
-            ImGui.BeginChild("ChartModListChild", new System.Numerics.Vector2(0, 0), ImGuiChildFlags.Border, ImGuiWindowFlags.None);
+            ImGui.BeginChild("ChartModListChild", new System.Numerics.Vector2(0, 0), ImGuiChildFlags.Borders, ImGuiWindowFlags.None);
             string searchLower = _chartModSearchText.ToLower();
             
             foreach (var mod in _chartMods)
