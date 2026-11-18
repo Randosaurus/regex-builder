@@ -25,6 +25,8 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="SharpDX.Mathematics" Version="4.2.0" />
+    <EmbeddedResource Include="map_mods.json" LogicalName="map_mods.json" />
+    <EmbeddedResource Include="chart_mods.json" LogicalName="chart_mods.json" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Hexa.NET.ImGui" />

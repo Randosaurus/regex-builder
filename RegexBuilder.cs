@@ -321,13 +321,51 @@ namespace RegexBuilder
             }
         }
 
+        // Sucht die JSON-Datei an mehreren Orten (Plugin-Ordner, Source\<Name>, Source\<Name>*),
+        // faellt sonst auf die in die DLL eingebettete Kopie zurueck.
+        private string ReadModsJson(string fileName)
+        {
+            var candidates = new List<string>
+            {
+                Path.Combine(this.DirectoryFullName, fileName),
+                Path.Combine(this.DirectoryFullName, "..", "..", "Source", this.Name, fileName)
+            };
+            try
+            {
+                string sourceRoot = Path.GetFullPath(Path.Combine(this.DirectoryFullName, "..", "..", "Source"));
+                if (Directory.Exists(sourceRoot))
+                    foreach (var dir in Directory.GetDirectories(sourceRoot, this.Name + "*"))
+                        candidates.Add(Path.Combine(dir, fileName));
+            }
+            catch { }
+
+            foreach (var path in candidates)
+            {
+                try
+                {
+                    if (File.Exists(path)) return File.ReadAllText(path);
+                }
+                catch { }
+            }
+
+            using var stream = typeof(RegexBuilder).Assembly.GetManifestResourceStream(fileName);
+            if (stream != null)
+            {
+                using var reader = new StreamReader(stream);
+                return reader.ReadToEnd();
+            }
+
+            LogMessage($"RegexBuilder: {fileName} nicht gefunden!", 5);
+            return null;
+        }
+
         private void LoadMapMods()
         {
             try
             {
-                if (File.Exists(_mapModsFilePath))
+                if (ReadModsJson("map_mods.json") is string json)
                 {
-                    string json = File.ReadAllText(_mapModsFilePath);
+                    // json kommt aus ReadModsJson (Datei oder eingebettete Kopie)
                     var loaded = JsonSerializer.Deserialize<List<MapModDef>>(json);
                     if (loaded != null && loaded.Count > 0)
                     {
@@ -354,9 +392,9 @@ namespace RegexBuilder
         {
             try
             {
-                if (File.Exists(_chartModsFilePath))
+                if (ReadModsJson("chart_mods.json") is string json)
                 {
-                    string json = File.ReadAllText(_chartModsFilePath);
+                    // json kommt aus ReadModsJson (Datei oder eingebettete Kopie)
                     var loaded = JsonSerializer.Deserialize<List<MapModDef>>(json);
                     if (loaded != null) _chartMods = loaded;
                 }
