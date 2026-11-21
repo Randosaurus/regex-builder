@@ -42,9 +42,9 @@ namespace RegexBuilder
         private string _minQuantity = "0";
         private string _minRarity = "0";
         private string _minPacksize = "0";
-        private string _minMoreMaps = "0";
+        private string _minAtlasDrops = "0";
         private string _minCurrency = "0";
-        private string _minScarabs = "0";
+        private string _minThreads = "0";
         private string _minDivination = "0";
         
         // Chart Min States
@@ -104,9 +104,9 @@ namespace RegexBuilder
             public string MinQuantity { get; set; } = "0";
             public string MinRarity { get; set; } = "0";
             public string MinPacksize { get; set; } = "0";
-            public string MinMoreMaps { get; set; } = "0";
+            public string MinAtlasDrops { get; set; } = "0";
             public string MinCurrency { get; set; } = "0";
-            public string MinScarabs { get; set; } = "0";
+            public string MinThreads { get; set; } = "0";
             public string MinDivination { get; set; } = "0";
             
             public string MinSulphur { get; set; } = "0";
@@ -787,9 +787,9 @@ namespace RegexBuilder
                     _minQuantity = entry.MinQuantity;
                     _minRarity = entry.MinRarity;
                     _minPacksize = entry.MinPacksize;
-                    _minMoreMaps = entry.MinMoreMaps;
+                    _minAtlasDrops = entry.MinAtlasDrops;
                     _minCurrency = entry.MinCurrency;
-                    _minScarabs = entry.MinScarabs;
+                    _minThreads = entry.MinThreads;
                     _minDivination = entry.MinDivination;
                     _minSulphur = entry.MinSulphur ?? "0";
 
@@ -844,9 +844,9 @@ namespace RegexBuilder
                         entry.MinQuantity = _minQuantity;
                         entry.MinRarity = _minRarity;
                         entry.MinPacksize = _minPacksize;
-                        entry.MinMoreMaps = _minMoreMaps;
+                        entry.MinAtlasDrops = _minAtlasDrops;
                         entry.MinCurrency = _minCurrency;
-                        entry.MinScarabs = _minScarabs;
+                        entry.MinThreads = _minThreads;
                         entry.MinDivination = _minDivination;
                         entry.MinSulphur = _minSulphur;
 
@@ -1053,9 +1053,9 @@ namespace RegexBuilder
 
                 DrawMinInput("Min Rarity", ref _minRarity);
                 DrawMinInput("Min Packsize", ref _minPacksize);
-                DrawMinInput("Min More Maps", ref _minMoreMaps);
+                DrawMinInput("Min Atlas Drops", ref _minAtlasDrops);
                 DrawMinInput("Min Currency", ref _minCurrency);
-                DrawMinInput("Min Scarabs", ref _minScarabs);
+                DrawMinInput("Min Threads", ref _minThreads);
                 DrawMinInput("Min Div Cards", ref _minDivination);
             }
 
@@ -1169,9 +1169,9 @@ namespace RegexBuilder
                         MinQuantity = _minQuantity,
                         MinRarity = _minRarity,
                         MinPacksize = _minPacksize,
-                        MinMoreMaps = _minMoreMaps,
+                        MinAtlasDrops = _minAtlasDrops,
                         MinCurrency = _minCurrency,
-                        MinScarabs = _minScarabs,
+                        MinThreads = _minThreads,
                         MinDivination = _minDivination,
                         MinSulphur = _minSulphur,
 
@@ -1202,9 +1202,9 @@ namespace RegexBuilder
                 _minQuantity = "0";
                 _minRarity = "0";
                 _minPacksize = "0";
-                _minMoreMaps = "0";
+                _minAtlasDrops = "0";
                 _minCurrency = "0";
-                _minScarabs = "0";
+                _minThreads = "0";
                 _minDivination = "0";
                 _minSulphur = "0";
 
@@ -1380,9 +1380,9 @@ namespace RegexBuilder
             AppendMinRegex(sb, _minQuantity, "q.*\\+");
             AppendMinRegex(sb, _minRarity, "rit.*\\+");
             AppendMinRegex(sb, _minPacksize, "k s.*\\+");
-            AppendMinRegex(sb, _minMoreMaps, "re maps.*");
+            AppendMinRegex(sb, _minAtlasDrops, "as d.*");
             AppendMinRegex(sb, _minCurrency, "urr.*");
-            AppendMinRegex(sb, _minScarabs, "sca.*");
+            AppendMinRegex(sb, _minThreads, "e thr.*");
             AppendMinRegex(sb, _minDivination, "div.*");
             AppendMinRegex(sb, _minSulphur, "phur.*\\+");
             
