@@ -51,6 +51,19 @@ namespace RegexBuilder
         [Menu("Auto-paste regex")]
         public ToggleNode EnableRegexSniper { get; set; } = new ToggleNode(false);
 
+        // Auf-/Zugeklappt-Zustand der Bereiche im Regex-Builder-Fenster (wird gespeichert)
+        [IgnoreMenu]
+        public ToggleNode SectionGeneralOpen { get; set; } = new ToggleNode(true);
+
+        [IgnoreMenu]
+        public ToggleNode SectionMapsOpen { get; set; } = new ToggleNode(true);
+
+        [IgnoreMenu]
+        public ToggleNode SectionChartsOpen { get; set; } = new ToggleNode(true);
+
+        [IgnoreMenu]
+        public ToggleNode SectionBlueprintsOpen { get; set; } = new ToggleNode(true);
+
         [IgnoreMenu]
         public TextNode ItemSearchName { get; set; } = new TextNode("");
 

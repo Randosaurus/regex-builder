@@ -26,6 +26,7 @@
   <ItemGroup>
     <PackageReference Include="SharpDX.Mathematics" Version="4.2.0" />
     <EmbeddedResource Include="map_mods.json" LogicalName="map_mods.json" />
+    <EmbeddedResource Include="map_mods_optimization.json" LogicalName="map_mods_optimization.json" />
     <EmbeddedResource Include="chart_mods.json" LogicalName="chart_mods.json" />
   </ItemGroup>
   <ItemGroup>

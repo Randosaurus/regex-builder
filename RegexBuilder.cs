@@ -74,7 +74,18 @@ namespace RegexBuilder
             public bool IsNightmare { get; set; }
             public bool Selected { get; set; }
             public string Description { get; set; } = "";
+            // poe.re-ID der Mod (0 = unbekannt, z.B. bei chart_mods.json). Wird fuer die Tag-Optimierung gebraucht.
+            public long Id { get; set; }
         }
+
+        // Von poe.re vorberechnete Abkuerzung: ersetzt die Einzel-Tags mehrerer Mods durch einen gemeinsamen, kuerzeren Tag.
+        public class ModComboDef
+        {
+            public List<long> Ids { get; set; } = new List<long>();
+            public string Regex { get; set; } = "";
+        }
+
+        private Dictionary<string, ModComboDef> _modCombos = new Dictionary<string, ModComboDef>();
 
         // --- SAVED REGEXES ---
         private bool _showSavedRegexesWindow = false;
@@ -140,6 +151,7 @@ namespace RegexBuilder
             _chartModsFilePath = Path.Combine(sourceFolder, "chart_mods.json");
             
             LoadMapMods();
+            LoadModCombos();
             LoadChartMods();
 
             LogMessage("RegexBuilder loaded successfully.", 3);
@@ -388,6 +400,116 @@ namespace RegexBuilder
             if (_goodMapMods == null) _goodMapMods = new List<MapModDef>();
         }
 
+        // Suchfeld mit kleinem "x" am rechten Ende, das den Text leert.
+        private void DrawSearchInput(string id, ref string text, float width)
+        {
+            ImGui.SetNextItemWidth(width);
+            ImGui.SetNextItemAllowOverlap();
+            ImGui.InputTextWithHint($"##{id}", "Search", ref text, 100);
+
+            if (text.Length > 0)
+            {
+                var min = ImGui.GetItemRectMin();
+                var max = ImGui.GetItemRectMax();
+                float size = max.Y - min.Y;
+                var afterInput = ImGui.GetCursorScreenPos();
+
+                ImGui.SetCursorScreenPos(new System.Numerics.Vector2(max.X - size, min.Y));
+                if (ImGui.Button($"x##{id}clear", new System.Numerics.Vector2(size, size)))
+                {
+                    text = "";
+                }
+                ImGui.SetCursorScreenPos(afterInput);
+            }
+        }
+
+        // Einklapp-Header, dessen Zustand (auf/zu) in den Plugin-Settings gespeichert wird.
+        private bool SectionHeader(string label, ExileCore.Shared.Nodes.ToggleNode state)
+        {
+            ImGui.SetNextItemOpen(state.Value, ImGuiCond.Once);
+            bool open = ImGui.CollapsingHeader(label);
+            if (state.Value != open) state.Value = open;
+            return open;
+        }
+
+        private void LoadModCombos()
+        {
+            try
+            {
+                if (ReadModsJson("map_mods_optimization.json") is string json)
+                {
+                    var loaded = JsonSerializer.Deserialize<Dictionary<string, ModComboDef>>(json);
+                    if (loaded != null) _modCombos = loaded;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogMessage($"RegexBuilder: Fehler map_mods_optimization.json: {ex.Message}", 6);
+            }
+
+            if (_modCombos == null) _modCombos = new Dictionary<string, ModComboDef>();
+        }
+
+        // Tags der ausgewaehlten "Bad Mods". Wie bei poe.re werden Kombinationen mehrerer Mods durch kuerzere
+        // gemeinsame Tags ersetzt (groesste Kombinationen zuerst), der Rest bekommt seinen Einzel-Tag.
+        private List<string> GetBadModTags()
+        {
+            var selected = _mapMods.Where(m => m.Selected).ToList();
+            var ids = selected.Where(m => m.Id != 0).Select(m => m.Id).Distinct().OrderBy(i => i).ToList();
+            var tags = new List<string>();
+            var remaining = new List<long>(ids);
+
+            if (ids.Count >= 2 && _modCombos.Count > 0)
+            {
+                int maxSize = ids.Count < 15 ? 8 : ids.Count < 18 ? 7 : ids.Count < 21 ? 6 : ids.Count < 28 ? 5 : 4;
+                var idSet = new HashSet<long>(ids);
+                var applicable = _modCombos
+                    .Where(kv => kv.Value.Ids.Count >= 2 && kv.Value.Ids.Count <= maxSize && kv.Value.Ids.All(idSet.Contains))
+                    .Select(kv => (Key: kv.Key, Ids: kv.Value.Ids, Regex: kv.Value.Regex))
+                    .OrderByDescending(c => c.Key.Length)
+                    .ThenBy(c => c.Ids, Comparer<List<long>>.Create(CompareIdLists))
+                    .ToList();
+
+                foreach (var combo in applicable)
+                {
+                    if (!combo.Ids.All(remaining.Contains)) continue;
+                    tags.Add(combo.Regex);
+                    remaining.RemoveAll(combo.Ids.Contains);
+                }
+            }
+
+            foreach (var id in remaining)
+            {
+                var mod = selected.First(m => m.Id == id);
+                tags.Add(mod.RegexTag);
+            }
+            tags.AddRange(selected.Where(m => m.Id == 0).Select(m => m.RegexTag));
+
+            return tags.Where(t => !string.IsNullOrEmpty(t)).Distinct().ToList();
+        }
+
+        private static int CompareIdLists(List<long> a, List<long> b)
+        {
+            for (int i = 0; i < Math.Min(a.Count, b.Count); i++)
+            {
+                int c = a[i].CompareTo(b[i]);
+                if (c != 0) return c;
+            }
+            return a.Count.CompareTo(b.Count);
+        }
+
+        private List<string> GetGoodModTags()
+        {
+            return _goodMapMods.Where(m => m.Selected).Select(m => m.RegexTag).Where(t => !string.IsNullOrEmpty(t)).Distinct().ToList();
+        }
+
+        // Alle Tags in EINE Gruppe, wie bei poe.re: "!a|b|c" (negate) bzw. "a|b|c".
+        private static string BuildModTerm(List<string> tags, bool negate)
+        {
+            if (tags.Count == 0) return "";
+            return $"\"{(negate ? "!" : "")}{string.Join("|", tags)}\"";
+        }
+
         private void LoadChartMods()
         {
             try
@@ -423,8 +545,7 @@ namespace RegexBuilder
                 return;
             }
 
-            ImGui.SetNextItemWidth(350f);
-            ImGui.InputText("Search", ref _modSearchText, 100);
+            DrawSearchInput("modsearch", ref _modSearchText, 350f);
             ImGui.SameLine();
             if (ImGui.Button("Clear All"))
             {
@@ -436,42 +557,7 @@ namespace RegexBuilder
             int selectedCount = _mapMods.Count(m => m.Selected);
             ImGui.Text($"Selected Mods: {selectedCount}");
             
-            var selectedTags = _mapMods.Where(m => m.Selected).Select(m => m.RegexTag).Distinct().ToList();
-            string currentModString = "";
-            if (selectedTags.Count > 0)
-            {
-                StringBuilder sb = new StringBuilder();
-                StringBuilder chunk = new StringBuilder();
-                List<string> chunks = new List<string>();
-                
-                foreach(var tag in selectedTags)
-                {
-                    if (chunk.Length == 0) 
-                    {
-                        chunk.Append(tag);
-                    }
-                    else
-                    {
-                        if (chunk.Length + tag.Length + 1 <= 40)
-                        {
-                            chunk.Append("|" + tag);
-                        }
-                        else
-                        {
-                            chunks.Add(chunk.ToString());
-                            chunk.Clear();
-                            chunk.Append(tag);
-                        }
-                    }
-                }
-                if (chunk.Length > 0) chunks.Add(chunk.ToString());
-                
-                foreach(var c in chunks)
-                {
-                    sb.Append($" \"!{c}\"");
-                }
-                currentModString = sb.ToString().Trim();
-            }
+            string currentModString = BuildModTerm(GetBadModTags(), true);
 
             if (currentModString.Length > 0)
             {
@@ -527,8 +613,7 @@ namespace RegexBuilder
                 return;
             }
 
-            ImGui.SetNextItemWidth(350f);
-            ImGui.InputText("Search", ref _goodModSearchText, 100);
+            DrawSearchInput("goodmodsearch", ref _goodModSearchText, 350f);
             ImGui.SameLine();
             if (ImGui.Button("Clear All"))
             {
@@ -540,42 +625,7 @@ namespace RegexBuilder
             int selectedCount = _goodMapMods.Count(m => m.Selected);
             ImGui.Text($"Selected Mods: {selectedCount}");
             
-            var selectedTags = _goodMapMods.Where(m => m.Selected).Select(m => m.RegexTag).Distinct().ToList();
-            string currentModString = "";
-            if (selectedTags.Count > 0)
-            {
-                StringBuilder sb = new StringBuilder();
-                StringBuilder chunk = new StringBuilder();
-                List<string> chunks = new List<string>();
-                
-                foreach(var tag in selectedTags)
-                {
-                    if (chunk.Length == 0) 
-                    {
-                        chunk.Append(tag);
-                    }
-                    else
-                    {
-                        if (chunk.Length + tag.Length + 1 <= 40)
-                        {
-                            chunk.Append("|" + tag);
-                        }
-                        else
-                        {
-                            chunks.Add(chunk.ToString());
-                            chunk.Clear();
-                            chunk.Append(tag);
-                        }
-                    }
-                }
-                if (chunk.Length > 0) chunks.Add(chunk.ToString());
-                
-                foreach(var c in chunks)
-                {
-                    sb.Append($" \"{c}\""); 
-                }
-                currentModString = sb.ToString().Trim();
-            }
+            string currentModString = BuildModTerm(GetGoodModTags(), false);
 
             if (currentModString.Length > 0)
             {
@@ -631,8 +681,7 @@ namespace RegexBuilder
                 return;
             }
 
-            ImGui.SetNextItemWidth(350f);
-            ImGui.InputText("Search", ref _chartModSearchText, 100);
+            DrawSearchInput("chartmodsearch", ref _chartModSearchText, 350f);
             ImGui.SameLine();
             if (ImGui.Button("Clear All"))
             {
@@ -1001,7 +1050,7 @@ namespace RegexBuilder
 
             ImGui.Dummy(new System.Numerics.Vector2(360f, 0f));
 
-            if (ImGui.CollapsingHeader("General", ImGuiTreeNodeFlags.DefaultOpen))
+            if (SectionHeader("General", this.Settings.SectionGeneralOpen))
             {
                 ImGui.AlignTextToFramePadding();
                 ImGui.Text("Rarity");
@@ -1027,7 +1076,7 @@ namespace RegexBuilder
 
             ImGui.Spacing(); 
 
-            if (ImGui.CollapsingHeader("Maps", ImGuiTreeNodeFlags.DefaultOpen))
+            if (SectionHeader("Maps", this.Settings.SectionMapsOpen))
             {
                 DrawFilterRow("Originator", ref _filterOriginator);
                 DrawFilterRow("Delirious", ref _filterDelirious);
@@ -1061,7 +1110,7 @@ namespace RegexBuilder
 
             ImGui.Spacing();
 
-            if (ImGui.CollapsingHeader("Charts (Voyage)", ImGuiTreeNodeFlags.DefaultOpen))
+            if (SectionHeader("Charts (Voyage)", this.Settings.SectionChartsOpen))
             {
                 ImGui.AlignTextToFramePadding();
                 ImGui.Text("Min Sulphur");
@@ -1082,7 +1131,7 @@ namespace RegexBuilder
 
             ImGui.Spacing(); 
 
-            if (ImGui.CollapsingHeader("Blueprints", ImGuiTreeNodeFlags.DefaultOpen))
+            if (SectionHeader("Blueprints", this.Settings.SectionBlueprintsOpen))
             {
                 ImGui.AlignTextToFramePadding();
                 ImGui.Text("Min Wings");
@@ -1328,6 +1377,12 @@ namespace RegexBuilder
             if (int.TryParse(valStr, out int val) && val > 0)
             {
                 string minRegex = GetMinRegex(val);
+                // wie poe.re: [8-9] -> [89], [9-9] -> 9 (spart Zeichen)
+                minRegex = System.Text.RegularExpressions.Regex.Replace(minRegex, @"\[(\d)-(\d)\]", m =>
+                {
+                    char a = m.Groups[1].Value[0], b = m.Groups[2].Value[0];
+                    return a == b ? a.ToString() : b - a == 1 ? $"[{a}{b}]" : m.Value;
+                });
                 sb.Append($" \"{prefix}{minRegex}%\"");
             }
         }
@@ -1381,80 +1436,18 @@ namespace RegexBuilder
             AppendMinRegex(sb, _minRarity, "rit.*\\+");
             AppendMinRegex(sb, _minPacksize, "k s.*\\+");
             AppendMinRegex(sb, _minAtlasDrops, "as d.*");
-            AppendMinRegex(sb, _minCurrency, "urr.*");
+            AppendMinRegex(sb, _minCurrency, "cy:.*");
             AppendMinRegex(sb, _minThreads, "e thr.*");
             AppendMinRegex(sb, _minDivination, "div.*");
             AppendMinRegex(sb, _minSulphur, "phur.*\\+");
             
             // --- BAD MODS (! prefix) ---
-            var selectedMods = _mapMods.Where(m => m.Selected).Select(m => m.RegexTag).Distinct().ToList();
-            if (selectedMods.Count > 0)
-            {
-                StringBuilder chunk = new StringBuilder();
-                List<string> chunks = new List<string>();
-                
-                foreach(var tag in selectedMods)
-                {
-                    if (chunk.Length == 0) 
-                    {
-                        chunk.Append(tag);
-                    }
-                    else
-                    {
-                        if (chunk.Length + tag.Length + 1 <= 40)
-                        {
-                            chunk.Append("|" + tag);
-                        }
-                        else
-                        {
-                            chunks.Add(chunk.ToString());
-                            chunk.Clear();
-                            chunk.Append(tag);
-                        }
-                    }
-                }
-                if (chunk.Length > 0) chunks.Add(chunk.ToString());
-                
-                foreach(var c in chunks)
-                {
-                    sb.Append($" \"!{c}\"");
-                }
-            }
+            var badTerm = BuildModTerm(GetBadModTags(), true);
+            if (badTerm.Length > 0) sb.Append(" " + badTerm);
 
             // --- GOOD MODS (no prefix) ---
-            var selectedGoodMods = _goodMapMods.Where(m => m.Selected).Select(m => m.RegexTag).Distinct().ToList();
-            if (selectedGoodMods.Count > 0)
-            {
-                StringBuilder chunk = new StringBuilder();
-                List<string> chunks = new List<string>();
-                
-                foreach(var tag in selectedGoodMods)
-                {
-                    if (chunk.Length == 0) 
-                    {
-                        chunk.Append(tag);
-                    }
-                    else
-                    {
-                        if (chunk.Length + tag.Length + 1 <= 40)
-                        {
-                            chunk.Append("|" + tag);
-                        }
-                        else
-                        {
-                            chunks.Add(chunk.ToString());
-                            chunk.Clear();
-                            chunk.Append(tag);
-                        }
-                    }
-                }
-                if (chunk.Length > 0) chunks.Add(chunk.ToString());
-                
-                foreach(var c in chunks)
-                {
-                    sb.Append($" \"{c}\""); 
-                }
-            }
+            var goodTerm = BuildModTerm(GetGoodModTags(), false);
+            if (goodTerm.Length > 0) sb.Append(" " + goodTerm);
 
             // --- CHART MODS (no prefix) ---
             var selectedChartMods = _chartMods.Where(m => m.Selected).Select(m => m.RegexTag).Distinct().ToList();
